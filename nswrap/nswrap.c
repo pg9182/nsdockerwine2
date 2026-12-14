@@ -1184,6 +1184,11 @@ int main(int argc, char **argv) {
             close(state.io.pty_slave_fd); // already dup'd to stdin/stdout/stderr
             sigprocmask(SIG_SETMASK, &state.sig.origset, NULL);
             execvpe(wine_exe, wine_argv, wine_envp);
+            if (errno == ENOENT && state.cfg.extwine) {
+                // wine 10.15+ and some distro packages only provide a unified "wine" binary
+                wine_argv[0] = "wine";
+                execvpe("wine", wine_argv, wine_envp);
+            }
             const int n = errno;
             write(state.wine.errno_pipe[1], &n, sizeof(n));
             close(state.wine.errno_pipe[1]);
